@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto Accessoire - Gestion Stock</title>
+    <link rel="stylesheet" href="css/style.css" />
+
+    <!-- ✅ دعم Dark/Light Mode -->
+    <script>
+      (function () {
+        var t = localStorage.getItem("theme") || "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- PDF.js pour l'extraction des tables -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      if (typeof pdfjsLib !== "undefined") {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+    </script>
+
+    <style>
+      /* ========== MODALS ========== */
+      .print-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(5px);
+        z-index: 2000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+      }
+      .print-modal-content {
+        background: #1a1f2e;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 520px;
+        border: 1px solid #d2691e;
+        animation: modalSlideIn 0.3s ease;
+        max-height: 95vh;
+        overflow-y: auto;
+      }
+      .print-modal-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px;
+        background: rgba(210, 105, 30, 0.15);
+        border-bottom: 1px solid rgba(210, 105, 30, 0.3);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #1a1f2e;
+      }
+      .print-modal-header i {
+        font-size: 24px;
+        color: #d2691e;
+      }
+      .print-modal-header h3 {
+        flex: 1;
+        color: white;
+        margin: 0;
+        font-size: 16px;
+      }
+      .print-modal-close {
+        font-size: 28px;
+        cursor: pointer;
+        color: #9ca3af;
+        transition: 0.3s;
+      }
+      .print-modal-close:hover {
+        color: #d2691e;
+      }
+      .print-modal-body {
+        padding: 20px;
+      }
+      .print-option {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        margin: 8px 0;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .print-option:hover {
+        background: rgba(210, 105, 30, 0.2);
+        transform: translateX(5px);
+      }
+      .print-option i {
+        font-size: 20px;
+        color: #d2691e;
+      }
+      .print-option .option-text {
+        flex: 1;
+      }
+      .print-option .option-text h4 {
+        color: white;
+        margin-bottom: 3px;
+        font-size: 14px;
+      }
+      .print-option .option-text p {
+        color: #9ca3af;
+        font-size: 11px;
+        margin: 0;
+      }
+      .print-option .option-icon {
+        color: #6b7280;
+        font-size: 14px;
+      }
+      .print-section-title {
+        color: #9ca3af;
+        font-size: 12px;
+        margin: 15px 0 8px 0;
+        border-bottom: 1px solid #2d3348;
+        padding-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .print-section-title i {
+        font-size: 14px;
+      }
+
+      /* Style spécifique pour les options de téléchargement */
+      .print-option-download {
+        border-left: 3px solid #059669 !important;
+      }
+      .print-option-download i {
+        color: #059669 !important;
+      }
+      .print-option-download .option-icon {
+        color: #059669 !important;
+      }
+      .print-option-download:hover {
+        background: rgba(5, 150, 105, 0.2) !important;
+      }
+
+      @keyframes modalSlideIn {
+        from {
+          transform: translateY(-50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+      @keyframes modalFadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* ========== BUTTONS ========== */
+      .btn-print-stock {
+        background: rgba(139, 69, 19, 0.2);
+        border: 1px solid rgba(139, 69, 19, 0.3);
+        padding: 10px 18px;
+        border-radius: 10px;
+        color: #d2691e;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.3s;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .btn-print-stock:hover {
+        background: #d2691e;
+        color: white;
+      }
+
+      .btn-pdf-import {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border: none;
+        padding: 10px 18px;
+        border-radius: 10px;
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.3s;
+        font-weight: 500;
+        font-size: 14px;
+        box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3);
+      }
+      .btn-pdf-import:hover {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(239, 68, 68, 0.5);
+      }
+
+      /* ========== SCROLLBAR ========== */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1a1f2e;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #d2691e;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #b85e1a;
+      }
+
+      /* ========== STRUCTURED PDF MODAL ========== */
+      #structuredPdfModal select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        padding-right: 35px;
+      }
+      #structuredPdfModal select option {
+        background: #1a1f2e;
+        color: white;
+      }
+
+      /* ========== MAPPING SELECTS ========== */
+      #mappingFields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      #mappingFields select option[style*="display: none"] {
+        display: none !important;
+      }
+      #mappingFields select {
+        background: #2d3348;
+        color: white;
+        border: 1px solid #2d3348;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      #mappingFields select:focus {
+        border-color: #ef4444;
+        outline: none;
+      }
+      #mappingFields .field-required select {
+        border-color: #ef4444;
+      }
+      #mappingFields label {
+        color: #d1d5db;
+        font-size: 12px;
+      }
+      #mappingFields label .required-star {
+        color: #ef4444;
+      }
+
+      @media (max-width: 600px) {
+        #mappingFields {
+          grid-template-columns: 1fr;
+        }
+        .header-stats {
+          flex-wrap: wrap;
+          gap: 5px;
+        }
+        .header-stats .stat-badge {
+          padding: 4px 10px;
+          font-size: 12px;
+        }
+        .btn-pdf-import,
+        .btn-print-stock {
+          padding: 6px 12px;
+          font-size: 12px;
+        }
+        .btn-pdf-import i,
+        .btn-print-stock i {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stock-bg"></div>
+
+    <!-- ========== SIDEBAR ========== -->
+    <div class="sidebar">
+      <div class="logo">
+        <i class="fa fa-car"></i>
+        <span>Auto</span>
+      </div>
+      <div class="menu">
+        <div onclick="location.href = 'dashboard.html'" data-title="Accueil">
+          <i class="fa fa-home"></i>
+          <span>Accueil</span>
+        </div>
+        <div onclick="location.href = 'stock.html'" data-title="Stock">
+          <i class="fa fa-boxes"></i>
+          <span>Stock</span>
+        </div>
+        <div onclick="location.href = 'ventes.html'" data-title="Ventes">
+          <i class="fa fa-cart-shopping"></i>
+          <span>Ventes</span>
+        </div>
+        <div onclick="location.href = 'credit.html'" data-title="Crédits">
+          <i class="fa fa-credit-card"></i>
+          <span>Crédits</span>
+        </div>
+        <div
+          onclick="location.href = 'fournisseurs.html'"
+          data-title="Fournisseurs"
+        >
+          <i class="fa fa-truck"></i>
+          <span>Fournisseurs</span>
+        </div>
+        <div
+          onclick="location.href = 'notifications.html'"
+          data-title="Alertes"
+        >
+          <i class="fa fa-bell"></i>
+          <span>Alertes</span>
+        </div>
+        <div onclick="location.href = 'profit.html'" data-title="Profit">
+          <i class="fa fa-chart-line"></i>
+          <span>Profit</span>
+        </div>
+        <div onclick="location.href = 'parametre.html'" class="menu-item">
+          <i class="fa fa-cog"></i>
+          <span>Paramètres</span>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <!-- ✅ زر تبديل الوضع (Dark/Light) -->
+        <div
+          class="menu-item theme-toggle-item"
+          onclick="toggleTheme()"
+          data-title="Mode clair"
+        >
+          <i class="fa fa-moon theme-toggle-icon"></i>
+          <span class="theme-toggle-label">Mode clair</span>
+        </div>
+        <div class="menu-item" onclick="logout()" data-title="Déconnexion">
+          <i class="fa fa-sign-out-alt"></i>
+          <span>Déconnexion</span>
+        </div>
+      </div>
+      <div class="toggle-btn" onclick="toggleSidebar()">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <div class="stock-main">
+      <!-- HEADER -->
+      <div class="stock-header">
+        <div class="header-title">
+          <i class="fa fa-boxes"></i>
+          <h1>Gestion de Stock</h1>
+        </div>
+        <div class="header-stats">
+          <div class="stat-badge">
+            <i class="fa fa-cube"></i>
+            <span id="totalProducts">0</span>
+            <small>Produits</small>
+          </div>
+          <div class="stat-badge">
+            <i class="fa fa-exclamation-triangle"></i>
+            <span id="lowStockCount">0</span>
+            <small>Stock bas</small>
+          </div>
+
+          <!-- ✅ زر استيراد PDF (أحمر) -->
+          <button class="btn-pdf-import" onclick="openStructuredPDFScanner()">
+            <i class="fa fa-file-pdf"></i> 📄 Import PDF
+          </button>
+
+          <!-- ✅ زر Print / Download (برتقالي) -->
+          <button class="btn-print-stock" onclick="openPrintModal()">
+            <i class="fa fa-print"></i> Print / ⬇️ Download
+          </button>
+        </div>
+      </div>
+
+      <!-- SEARCH SECTION -->
+      <div class="stock-search-section">
+        <div class="search-wrapper">
+          <div class="search-input-group">
+            <i class="fa fa-search"></i>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Rechercher par nom ou référence..."
+            />
+            <button
+              onclick="clearSearch()"
+              class="clear-search"
+              id="clearSearchBtn"
+              style="display: none"
+            >
+              <i class="fa fa-times"></i>
+            </button>
+          </div>
+          <ul id="suggestions" class="suggestions-list"></ul>
+        </div>
+      </div>
+
+      <!-- ADD PRODUCT FORM -->
+      <div class="stock-form-card">
+        <div class="form-header">
+          <i class="fa fa-plus-circle"></i>
+          <h3>Ajouter un produit / Approvisionnement</h3>
+        </div>
+        <div class="form-body">
+          <div class="input-field">
+            <i class="fa fa-barcode"></i>
+            <input
+              type="text"
+              id="reference"
+              placeholder="Référence du produit"
+            />
+          </div>
+          <div class="input-field">
+            <i class="fa fa-tag"></i>
+            <input type="text" id="name" placeholder="Nom du produit" />
+          </div>
+          <div class="input-field">
+            <i class="fa fa-money-bill"></i>
+            <input
+              type="number"
+              id="buyPrice"
+              placeholder="Prix d'achat (DA)"
+            />
+          </div>
+          <div class="input-field">
+            <i class="fa fa-tag"></i>
+            <input
+              type="number"
+              id="sellPrice"
+              placeholder="Prix de vente (DA)"
+            />
+          </div>
+          <div class="input-field">
+            <i class="fa fa-cubes"></i>
+            <input type="number" id="qty" placeholder="Quantité" />
+          </div>
+          <div class="input-field">
+            <i class="fa fa-truck"></i>
+            <select
+              id="fournisseurSelect"
+              style="
+                background: transparent;
+                color: white;
+                border: none;
+                width: 100%;
+                padding: 14px;
+              "
+            >
+              <option value="">Sélectionner un fournisseur</option>
+            </select>
+          </div>
+          <button class="btn-add" onclick="addProduct()">
+            <i class="fa fa-save"></i>
+            Ajouter au stock
+          </button>
+        </div>
+      </div>
+
+      <!-- PRODUCTS TABLE -->
+      <div class="stock-table-container">
+        <div class="table-header">
+          <h3><i class="fa fa-list"></i> Liste des produits</h3>
+        </div>
+        <div class="table-wrapper">
+          <table class="stock-table" id="stockTable">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Produit</th>
+                <th>Prix d'achat</th>
+                <th>Prix de vente</th>
+                <th>Bénéfice/unité</th>
+                <th>Quantité</th>
+                <th>Valeur stock</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody">
+              <tr>
+                <td colspan="9" class="empty-row">
+                  <i class="fa fa-box-open"></i>
+                  <p>Aucun produit en stock</p>
+                  <small>Ajoutez votre premier produit</small>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== MODAL IMPRESSION / TÉLÉCHARGEMENT ========== -->
+    <div id="printModal" class="print-modal">
+      <div class="print-modal-content">
+        <div class="print-modal-header">
+          <i class="fa fa-print"></i>
+          <h3>Choisir le type d'impression / téléchargement</h3>
+          <span class="print-modal-close" onclick="closePrintModal()"
+            >&times;</span
+          >
+        </div>
+        <div class="print-modal-body">
+          <!-- Impression -->
+          <div class="print-section-title">
+            <i class="fa fa-print" style="color: #d2691e"></i> Impression
+          </div>
+          <div class="print-option" onclick="printStock('sell')">
+            <i class="fa fa-tag"></i>
+            <div class="option-text">
+              <h4>📄 Stock avec prix de vente</h4>
+              <p>Imprimer la liste des produits avec les prix de vente</p>
+            </div>
+            <i class="fa fa-chevron-right option-icon"></i>
+          </div>
+          <div class="print-option" onclick="printStock('buy')">
+            <i class="fa fa-money-bill"></i>
+            <div class="option-text">
+              <h4>📄 Stock avec prix d'achat</h4>
+              <p>Imprimer la liste des produits avec les prix d'achat</p>
+            </div>
+            <i class="fa fa-chevron-right option-icon"></i>
+          </div>
+          <div class="print-option" onclick="printStock('qty')">
+            <i class="fa fa-cubes"></i>
+            <div class="option-text">
+              <h4>📄 Stock avec quantités</h4>
+              <p>
+                Imprimer la liste des produits avec les quantités uniquement
+              </p>
+            </div>
+            <i class="fa fa-chevron-right option-icon"></i>
+          </div>
+          <div class="print-option" onclick="printStock('full')">
+            <i class="fa fa-list"></i>
+            <div class="option-text">
+              <h4>📄 Stock complet</h4>
+              <p>
+                Imprimer toutes les informations (référence, produit, prix,
+                quantité, valeur)
+              </p>
+            </div>
+            <i class="fa fa-chevron-right option-icon"></i>
+          </div>
+
+          <!-- Téléchargement -->
+          <div class="print-section-title">
+            <i class="fa fa-download" style="color: #059669"></i> Téléchargement
+            (Excel/CSV)
+          </div>
+          <div
+            class="print-option print-option-download"
+            onclick="downloadStockList('sell')"
+          >
+            <i class="fa fa-tag"></i>
+            <div class="option-text">
+              <h4>⬇️ Stock avec prix de vente</h4>
+              <p>
+                Télécharger la liste des produits avec les prix de vente en CSV
+              </p>
+            </div>
+            <i class="fa fa-chevron-right option-icon"></i>
+          </div>
+          <div
+            class="print-option print-option-download"
+            onclick="downloadStockList('buy')"
+          >
+            <i class="fa fa-money-bill"></i>
+            <div class="option-text">
+              <h4>⬇️ Stock avec prix d'achat</h4>
+              <p>
+                Télécharger la liste des produits avec les prix d'achat en CSV
+              </p>
+            </div>
+            <i class="fa fa-chevron-right option-icon"></i>
+          </div>
+          <div
+            class="print-option print-option-download"
+            onclick="downloadStockList('qty')"
+          >
+            <i class="fa fa-cubes"></i>
+            <div class="option-text">
+              <h4>⬇️ Stock avec quantités</h4>
+              <p>
+                Télécharger la liste des produits avec les quantités uniquement
+                en CSV
+              </p>
+            </div>
+            <i class="fa fa-chevron-right option-icon"></i>
+          </div>
+          <div
+            class="print-option print-option-download"
+            onclick="downloadStockList('full')"
+          >
+            <i class="fa fa-list"></i>
+            <div class="option-text">
+              <h4>⬇️ Stock complet</h4>
+              <p>
+                Télécharger toutes les informations (référence, produit, prix,
+                quantité, valeur) en CSV
+              </p>
+            </div>
+            <i class="fa fa-chevron-right option-icon"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== MODAL STRUCTURED PDF ========== -->
+    <div id="structuredPdfModal" style="display: none"></div>
+
+    <!-- ========== SCRIPTS ========== -->
+    <script src="js/utils.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/stock.js"></script>
+
+    <script>
+      // ========== TOGGLE SIDEBAR ==========
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("collapsed");
+        localStorage.setItem(
+          "sidebarCollapsed",
+          document.querySelector(".sidebar").classList.contains("collapsed"),
+        );
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        if (localStorage.getItem("sidebarCollapsed") === "true") {
+          document.querySelector(".sidebar").classList.add("collapsed");
+        }
+        document
+          .querySelectorAll(".sidebar .menu div, .sidebar-footer .menu-item")
+          .forEach((item) => {
+            const span = item.querySelector("span");
+            if (span) item.setAttribute("data-title", span.textContent);
+          });
+      });
+
+      function logout() {
+        localStorage.removeItem("currentUser");
+        window.location.href = "index.html";
+      }
+    </script>
+  </body>
+</html>

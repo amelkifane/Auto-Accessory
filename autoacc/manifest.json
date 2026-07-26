@@ -1,0 +1,11 @@
+{
+  "name": "Auto Accessoire",
+  "short_name": "Auto",
+  "description": "Application de gestion pour auto-accessoires",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#ef4444",
+  "background_color": "#0b0f19",
+  "orientation": "portrait",
+  "scope": "./"
+}

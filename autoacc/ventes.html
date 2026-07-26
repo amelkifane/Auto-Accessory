@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto Accessoire - Ventes</title>
+    <link rel="stylesheet" href="css/style.css" />
+  <script>(function(){var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .payment-amount-section {
+        margin-top: 15px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(239, 68, 68, 0.2);
+      }
+      .payment-amount-section input {
+        background: #1a1f2e;
+        border: 1px solid #ef4444;
+        border-radius: 8px;
+        padding: 8px;
+        width: 130px;
+        color: white;
+        text-align: right;
+      }
+      .payment-amount-section input:focus {
+        outline: none;
+        border-color: #22c55e;
+      }
+      .client-name-section input {
+        background: #1a1f2e;
+        border: 1px solid #ef4444;
+        border-radius: 8px;
+        padding: 8px;
+        width: 100%;
+        color: white;
+      }
+      .client-name-section input:focus {
+        outline: none;
+        border-color: #22c55e;
+      }
+      .status-paid {
+        color: #22c55e;
+      }
+      .status-partial {
+        color: #f59e0b;
+      }
+      .status-unpaid {
+        color: #ef4444;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg"></div>
+    <div class="sidebar">
+      <div class="logo">
+        <i class="fa fa-car"></i>
+        <span>Auto</span>
+      </div>
+      <div class="menu">
+        <div onclick="location.href = 'dashboard.html'" data-title="Accueil">
+          <i class="fa fa-home"></i>
+          <span>Accueil</span>
+        </div>
+        <div onclick="location.href = 'stock.html'" data-title="Stock">
+          <i class="fa fa-boxes"></i>
+          <span>Stock</span>
+        </div>
+        <div onclick="location.href = 'ventes.html'" data-title="Ventes">
+          <i class="fa fa-cart-shopping"></i>
+          <span>Ventes</span>
+        </div>
+        <div onclick="location.href = 'credit.html'" data-title="Crédits">
+          <i class="fa fa-credit-card"></i>
+          <span>Crédits</span>
+        </div>
+        <div
+          onclick="location.href = 'fournisseurs.html'"
+          data-title="Fournisseurs"
+        >
+          <i class="fa fa-truck"></i>
+          <span>Fournisseurs</span>
+        </div>
+        <div
+          onclick="location.href = 'notifications.html'"
+          data-title="Alertes"
+        >
+          <i class="fa fa-bell"></i>
+          <span>Alertes</span>
+        </div>
+        <div onclick="location.href = 'profit.html'" data-title="Profit">
+          <i class="fa fa-chart-line"></i>
+          <span>Profit</span>
+        </div>
+        <div onclick="location.href = 'parametre.html'" class="menu-item">
+          <i class="fa fa-cog"></i>
+          <span>Paramètres</span>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+      <div class="menu-item theme-toggle-item" onclick="toggleTheme()" data-title="Mode clair">
+        <i class="fa fa-moon theme-toggle-icon"></i>
+        <span class="theme-toggle-label">Mode clair</span>
+      </div>
+        <div class="menu-item" onclick="logout()" data-title="Déconnexion">
+          <i class="fa fa-sign-out-alt"></i>
+          <span>Déconnexion</span>
+        </div>
+      </div>
+      <div class="toggle-btn" onclick="toggleSidebar()">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+    <!-- MAIN CONTENT -->
+    <div class="main">
+      <!-- HEADER -->
+      <div class="header">
+        <div class="header-title">
+          <i class="fa fa-cart-shopping"></i>
+          <h1>Point de Vente</h1>
+        </div>
+        <div class="header-stats">
+          <div class="stat-badge">
+            <i class="fa fa-chart-line"></i>
+            <span id="todaySales">0 DA</span>
+            <small>Ventes aujourd'hui</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="ventes-container">
+        <!-- LEFT PANEL - Products -->
+        <div class="products-panel">
+          <div class="panel-header">
+            <i class="fa fa-box"></i>
+            <h3>Produits en stock</h3>
+          </div>
+
+          <!-- Search -->
+          <div class="search-box">
+            <i class="fa fa-search"></i>
+            <input
+              type="text"
+              id="productSearch"
+              placeholder="Rechercher un produit..."
+            />
+          </div>
+
+          <!-- Products List -->
+          <div class="products-list" id="productsList">
+            <div class="loading">Chargement...</div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL - Cart -->
+        <div class="cart-panel">
+          <div class="panel-header">
+            <i class="fa fa-shopping-cart"></i>
+            <h3>Panier</h3>
+            <button class="clear-cart" onclick="clearCart()">
+              <i class="fa fa-trash"></i>
+            </button>
+          </div>
+
+          <!-- Cart Items -->
+          <div class="cart-items" id="cartItems">
+            <div class="empty-cart">
+              <i class="fa fa-shopping-cart"></i>
+              <p>Panier vide</p>
+              <small>Ajoutez des produits</small>
+            </div>
+          </div>
+
+          <!-- Cart Summary -->
+          <div class="cart-summary">
+            <div class="summary-row">
+              <span>Total produits:</span>
+              <span id="cartCount">0</span>
+            </div>
+            <div class="summary-row">
+              <span>Sous-total:</span>
+              <span id="subtotal">0 DA</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total TTC:</span>
+              <span id="totalAmount">0 DA</span>
+            </div>
+            <div class="summary-row profit-row">
+              <span>Bénéfice estimé:</span>
+              <span id="estimatedProfit">0 DA</span>
+            </div>
+
+            <!-- Payment Method -->
+            <div class="payment-method">
+              <label>Mode de paiement:</label>
+              <select id="paymentMethod">
+                <option value="especes">💰 Espèces</option>
+                <option value="carte">💳 Carte bancaire</option>
+                <option value="cheque">📝 Chèque</option>
+                <option value="credit">💳 Paiement échelonné (Crédit)</option>
+              </select>
+            </div>
+
+            <!-- Payment Amount Section -->
+            <div class="payment-amount-section">
+              <div class="summary-row">
+                <span>💰 Montant payé:</span>
+                <input
+                  type="number"
+                  id="paidAmount"
+                  value="0"
+                  step="100"
+                  oninput="updateRemainingAmount()"
+                />
+              </div>
+              <div class="summary-row">
+                <span>⏰ Reste à payer:</span>
+                <span
+                  id="remainingAmount"
+                  style="color: #ef4444; font-weight: bold"
+                  >0 DA</span
+                >
+              </div>
+              <div class="summary-row">
+                <span>📋 Statut paiement:</span>
+                <span id="paymentStatus" style="font-weight: bold"
+                  >En attente</span
+                >
+              </div>
+            </div>
+
+            <!-- Client Name Section (afficher seulement si reste à payer > 0) -->
+            <div
+              class="client-name-section"
+              id="clientNameSection"
+              style="display: none; margin-top: 10px"
+            >
+              <div class="summary-row">
+                <span>👤 Nom du client:</span>
+                <input
+                  type="text"
+                  id="clientName"
+                  placeholder="Entrez le nom du client"
+                />
+              </div>
+            </div>
+
+            <!-- Confirm Button -->
+            <button class="btn-confirm" onclick="confirmSale()">
+              <i class="fa fa-check-circle"></i>
+              Confirmer la vente
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Sales History -->
+      <div class="sales-history">
+        <div class="history-header">
+          <i class="fa fa-history"></i>
+          <h3>Ventes du jour</h3>
+          <button class="btn-refresh" onclick="loadTodaySales()">
+            <i class="fa fa-refresh"></i>
+          </button>
+        </div>
+        <div class="history-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Heure</th>
+                <th>Client</th>
+                <th>Produits</th>
+                <th>Total</th>
+                <th>Payé</th>
+                <th>Reste</th>
+                <th>Statut</th>
+                <th>Paiement</th>
+              </tr>
+            </thead>
+            <tbody id="todaySalesList">
+              <tr>
+                <td colspan="8" class="empty">Aucune vente aujourd'hui</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for setting sale price -->
+    <div id="priceModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <i class="fa fa-tag"></i>
+          <h3>Prix de vente</h3>
+          <span class="modal-close" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+          <p id="modalProductName"></p>
+          <div class="price-info">
+            <div class="cost-price-info">
+              <span>Prix d'achat:</span>
+              <strong id="costPriceDisplay">0 DA</strong>
+            </div>
+          </div>
+          <div class="input-group-modal">
+            <label>Prix de vente (DA):</label>
+            <input
+              type="number"
+              id="salePriceInput"
+              class="sale-price-input"
+              placeholder="Entrez le prix de vente"
+            />
+          </div>
+          <div class="profit-preview">
+            <span>Bénéfice unitaire:</span>
+            <strong id="profitPreview">0 DA</strong>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+          <button class="btn-confirm-price" onclick="confirmAddToCart()">
+            Ajouter au panier
+          </button>
+        </div>
+      </div>
+    </div>
+    <script src="js/theme.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/ventes.js"></script>
+    <script>
+      function toggleSidebar() {
+        document.querySelector(".sidebar").classList.toggle("collapsed");
+        localStorage.setItem(
+          "sidebarCollapsed",
+          document.querySelector(".sidebar").classList.contains("collapsed"),
+        );
+      }
+      document.addEventListener("DOMContentLoaded", function () {
+        if (localStorage.getItem("sidebarCollapsed") === "true") {
+          document.querySelector(".sidebar").classList.add("collapsed");
+        }
+        document
+          .querySelectorAll(".sidebar .menu div, .sidebar-footer .menu-item")
+          .forEach((item) => {
+            const span = item.querySelector("span");
+            if (span) item.setAttribute("data-title", span.textContent);
+          });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto Accessoire - Alertes Stock</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>(function(){var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<div class="sidebar">
+  <div class="logo">
+    <i class="fa fa-car"></i>
+    <span>Auto</span>
+  </div>
+  <div class="menu">
+    <div onclick="location.href='dashboard.html'" data-title="Accueil">
+      <i class="fa fa-home"></i>
+      <span>Accueil</span>
+    </div>
+    <div onclick="location.href='stock.html'" data-title="Stock">
+      <i class="fa fa-boxes"></i>
+      <span>Stock</span>
+    </div>
+    <div onclick="location.href='ventes.html'" data-title="Ventes">
+      <i class="fa fa-cart-shopping"></i>
+      <span>Ventes</span>
+    </div>
+    <div onclick="location.href='credit.html'" data-title="Crédits">
+      <i class="fa fa-credit-card"></i>
+      <span>Crédits</span>
+    </div>
+    <div onclick="location.href='fournisseurs.html'" data-title="Fournisseurs">
+      <i class="fa fa-truck"></i>
+      <span>Fournisseurs</span>
+    </div>
+    <div onclick="location.href='notifications.html'" data-title="Alertes">
+      <i class="fa fa-bell"></i>
+      <span>Alertes</span>
+    </div>
+    <div onclick="location.href='profit.html'" data-title="Profit">
+      <i class="fa fa-chart-line"></i>
+      <span>Profit</span>
+    </div>
+      <div onclick="location.href='parametre.html'" class="menu-item">
+      <i class="fa fa-cog"></i>
+      <span>Paramètres</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+      <div class="menu-item theme-toggle-item" onclick="toggleTheme()" data-title="Mode clair">
+        <i class="fa fa-moon theme-toggle-icon"></i>
+        <span class="theme-toggle-label">Mode clair</span>
+      </div>
+    <div class="menu-item" onclick="logout()" data-title="Déconnexion">
+      <i class="fa fa-sign-out-alt"></i>
+      <span>Déconnexion</span>
+    </div>
+  </div>
+  <div class="toggle-btn" onclick="toggleSidebar()">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <div class="header">
+    <div class="header-title">
+      <i class="fa fa-bell"></i>
+      <h1>Alertes Stock</h1>
+    </div>
+    <div class="header-stats">
+      <div class="stat-badge">
+        <i class="fa fa-exclamation-triangle"></i>
+        <span id="alertCount">0</span>
+        <small>Alertes</small>
+      </div>
+      <button class="btn-delete-all" onclick="deleteAllAlerts()">
+        <i class="fa fa-trash-alt"></i> Supprimer tout
+      </button>
+    </div>
+  </div>
+
+  <div class="alerts-table-container">
+    <div class="table-header">
+      <i class="fa fa-list"></i>
+      <h3>Produits avec stock bas (&lt; 5)</h3>
+    </div>
+    <div class="table-wrapper">
+      <table class="alerts-table" id="alertsTable">
+        <thead>
+          <tr><th>Produit</th><th>Prix d'achat</th><th>Quantité</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="alertsTableBody">
+          <tr><td colspan="5" class="empty-row"><i class="fa fa-spinner fa-spin"></i><p>Chargement...</p></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+<script src="js/theme.js"></script>
+    <script src="js/utils.js"></script>
+<script src="js/notifications.js"></script>
+<script>
+  function toggleSidebar() {
+    document.querySelector('.sidebar').classList.toggle('collapsed');
+    localStorage.setItem('sidebarCollapsed', document.querySelector('.sidebar').classList.contains('collapsed'));
+  }
+  document.addEventListener('DOMContentLoaded', function() {
+    if (localStorage.getItem('sidebarCollapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  });
+  function logout() { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; }
+</script>
+</body>
+</html>

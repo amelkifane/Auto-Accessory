@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto Accessoire - Fournisseurs</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>(function(){var t=localStorage.getItem("theme")||"dark";document.documentElement.setAttribute("data-theme",t);})();</script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .btn-refresh-all {
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 10px 18px;
+      border-radius: 10px;
+      color: #60a5fa;
+      cursor: pointer;
+      transition: 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-refresh-all:hover {
+      background: #3b82f6;
+      color: white;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-print-facture {
+      background: rgba(139, 69, 19, 0.2);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #d2691e;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-print-facture:hover {
+      background: #d2691e;
+      color: white;
+    }
+    .btn-details {
+      background: rgba(59, 130, 246, 0.2);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #60a5fa;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-details:hover {
+      background: #3b82f6;
+      color: white;
+    }
+    .btn-edit {
+      background: rgba(245, 158, 11, 0.2);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #fbbf24;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-edit:hover {
+      background: #f59e0b;
+      color: white;
+    }
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.2);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: #ef4444;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-delete:hover {
+      background: #ef4444;
+      color: white;
+    }
+    .payment-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(5px);
+      z-index: 2000;
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    .payment-modal-content {
+      background: #1a1f2e;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      border: 1px solid #ef4444;
+      animation: modalSlideIn 0.3s ease;
+    }
+    .payment-modal-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      background: rgba(239,68,68,0.1);
+      border-bottom: 1px solid rgba(239,68,68,0.2);
+    }
+    .payment-modal-header i {
+      font-size: 24px;
+      color: #ef4444;
+    }
+    .payment-modal-header h3 {
+      flex: 1;
+      color: white;
+      margin: 0;
+    }
+    .payment-modal-close {
+      font-size: 28px;
+      cursor: pointer;
+      color: #9ca3af;
+    }
+    .payment-modal-close:hover {
+      color: #ef4444;
+    }
+    .payment-modal-body {
+      padding: 20px;
+    }
+    .payment-info {
+      background: rgba(0,0,0,0.3);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    .payment-info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      color: #e2e8f0;
+    }
+    .payment-info-row strong {
+      color: #ef4444;
+    }
+    .payment-input {
+      width: 100%;
+      padding: 12px;
+      background: #0f0f1a;
+      border: 1px solid #ef4444;
+      border-radius: 10px;
+      color: white;
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .payment-modal-footer {
+      display: flex;
+      gap: 12px;
+      padding: 20px;
+      border-top: 1px solid rgba(239,68,68,0.2);
+    }
+    .btn-payment-cancel {
+      flex: 1;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid #ef4444;
+      border-radius: 10px;
+      color: #ef4444;
+      cursor: pointer;
+    }
+    .btn-payment-confirm {
+      flex: 2;
+      padding: 12px;
+      background: #22c55e;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      cursor: pointer;
+    }
+    .btn-payment-confirm:hover {
+      background: #16a34a;
+    }
+    .products-list-mini {
+      max-height: 300px;
+      overflow-y: auto;
+      margin-top: 15px;
+    }
+    .product-item-mini {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      margin: 5px 0;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+    }
+    .optional-field {
+      opacity: 0.9;
+    }
+    .optional-field input::placeholder {
+      color: #6b7280;
+      font-style: italic;
+    }
+    input::placeholder {
+      color: #9ca3af;
+      font-size: 13px;
+      opacity: 1;
+    }
+    @keyframes modalSlideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stock-bg"></div>
+  
+<div class="sidebar">
+  <div class="logo">
+    <i class="fa fa-car"></i>
+    <span>Auto</span>
+  </div>
+  <div class="menu">
+    <div onclick="location.href='dashboard.html'" data-title="Accueil">
+      <i class="fa fa-home"></i>
+      <span>Accueil</span>
+    </div>
+    <div onclick="location.href='stock.html'" data-title="Stock">
+      <i class="fa fa-boxes"></i>
+      <span>Stock</span>
+    </div>
+    <div onclick="location.href='ventes.html'" data-title="Ventes">
+      <i class="fa fa-cart-shopping"></i>
+      <span>Ventes</span>
+    </div>
+    <div onclick="location.href='credit.html'" data-title="Crédits">
+      <i class="fa fa-credit-card"></i>
+      <span>Crédits</span>
+    </div>
+    <div onclick="location.href='fournisseurs.html'" data-title="Fournisseurs">
+      <i class="fa fa-truck"></i>
+      <span>Fournisseurs</span>
+    </div>
+    <div onclick="location.href='notifications.html'" data-title="Alertes">
+      <i class="fa fa-bell"></i>
+      <span>Alertes</span>
+    </div>
+    <div onclick="location.href='profit.html'" data-title="Profit">
+      <i class="fa fa-chart-line"></i>
+      <span>Profit</span>
+    </div>
+      <div onclick="location.href='parametre.html'" class="menu-item">
+      <i class="fa fa-cog"></i>
+      <span>Paramètres</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+      <div class="menu-item theme-toggle-item" onclick="toggleTheme()" data-title="Mode clair">
+        <i class="fa fa-moon theme-toggle-icon"></i>
+        <span class="theme-toggle-label">Mode clair</span>
+      </div>
+    <div class="menu-item" onclick="logout()" data-title="Déconnexion">
+      <i class="fa fa-sign-out-alt"></i>
+      <span>Déconnexion</span>
+    </div>
+  </div>
+  <div class="toggle-btn" onclick="toggleSidebar()">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+  <div class="stock-main">
+    <div class="stock-header">
+      <div class="header-title">
+        <i class="fa fa-truck"></i>
+        <h1>Gestion des Fournisseurs</h1>
+      </div>
+      <div class="header-stats">
+        <div class="stat-badge">
+          <i class="fa fa-building"></i>
+          <span id="totalFournisseurs">0</span>
+          <small>Fournisseurs</small>
+        </div>
+        <button class="btn-refresh-all" onclick="refreshAllStats()">
+          <i class="fa fa-refresh"></i> Actualiser
+        </button>
+      </div>
+    </div>
+    
+    <div class="stock-form-card">
+      <div class="form-header">
+        <i class="fa fa-plus-circle"></i>
+        <h3>Ajouter un fournisseur</h3>
+        <small style="margin-left: auto; color: #9ca3af; font-size: 12px;">* Nom obligatoire</small>
+      </div>
+      <div class="form-body">
+        <div class="input-field">
+          <i class="fa fa-building" style="color: #ef4444;"></i>
+          <input type="text" id="fournisseurName" placeholder="Nom du fournisseur *" required>
+        </div>
+        
+        <div class="input-field optional-field">
+          <i class="fa fa-phone"></i>
+          <input type="text" id="fournisseurPhone" placeholder="Téléphone (optionnel)">
+        </div>
+        
+        <div class="input-field optional-field">
+          <i class="fa fa-envelope"></i>
+          <input type="email" id="fournisseurEmail" placeholder="Email (optionnel)">
+        </div>
+        
+        <div class="input-field optional-field">
+          <i class="fa fa-map-marker-alt"></i>
+          <input type="text" id="fournisseurAddress" placeholder="Adresse (optionnelle)">
+        </div>
+        
+        <div class="input-field">
+          <i class="fa fa-chart-line"></i>
+          <input type="number" id="totalAchats" placeholder="Total achats (DA)">
+        </div>
+        
+        <div class="input-field">
+          <i class="fa fa-credit-card"></i>
+          <input type="number" id="montantPaye" placeholder="Montant payé (DA)">
+        </div>
+        
+        <div class="input-field">
+          <i class="fa fa-clock"></i>
+          <input type="number" id="resteAPayer" placeholder="Reste à payer (automatique)" readonly style="background: rgba(0,0,0,0.3); cursor: not-allowed;">
+        </div>
+        
+        <button class="btn-add" onclick="addFournisseur()">
+          <i class="fa fa-save"></i> Ajouter le fournisseur
+        </button>
+      </div>
+    </div>
+    
+    <div class="stock-table-container">
+      <div class="table-header">
+        <h3><i class="fa fa-list"></i> Liste des fournisseurs</h3>
+      </div>
+      <div class="table-wrapper">
+        <table class="stock-table" id="fournisseursTable">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Téléphone</th>
+              <th>Email</th>
+              <th>Adresse</th>
+              <th>Total achats</th>
+              <th>Montant payé</th>
+              <th>Reste à payer</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="fournisseursTableBody">
+            <tr><td colspan="8" class="empty-row"><i class="fa fa-truck"></i><p>Aucun fournisseur</p><small>Ajoutez votre premier fournisseur</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  
+  <div id="paymentModal" class="payment-modal">
+    <div class="payment-modal-content">
+      <div class="payment-modal-header">
+        <i class="fa fa-credit-card"></i>
+        <h3>Enregistrer un paiement</h3>
+        <span class="payment-modal-close" onclick="closePaymentModal()">&times;</span>
+      </div>
+      <div class="payment-modal-body">
+        <div class="payment-info">
+          <div class="payment-info-row"><span>Fournisseur:</span><strong id="paymentFournisseurName">-</strong></div>
+          <div class="payment-info-row"><span>Total achats:</span><strong id="paymentTotalAchats">0 DA</strong></div>
+          <div class="payment-info-row"><span>Déjà payé:</span><strong id="paymentTotalPaye">0 DA</strong></div>
+          <div class="payment-info-row"><span>Reste à payer:</span><strong id="paymentReste" style="color: #ef4444;">0 DA</strong></div>
+        </div>
+        <label style="color: white; margin-bottom: 10px; display: block;">Montant à payer (DA):</label>
+        <input type="number" id="paymentAmount" class="payment-input" placeholder="Entrez le montant">
+        <div class="products-list-mini">
+          <h4 style="color: white; margin-bottom: 10px;">📦 Produits fournis:</h4>
+          <div id="productsListContainer"></div>
+        </div>
+      </div>
+      <div class="payment-modal-footer">
+        <button class="btn-payment-cancel" onclick="closePaymentModal()">Annuler</button>
+        <button class="btn-payment-confirm" onclick="confirmPayment()">Confirmer</button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // Auto-calcul du reste à payer
+    const totalAchatsInput = document.getElementById("totalAchats");
+    const montantPayeInput = document.getElementById("montantPaye");
+    const resteAPayerInput = document.getElementById("resteAPayer");
+    
+    function calculerReste() {
+      const totalAchats = parseFloat(totalAchatsInput.value) || 0;
+      const montantPaye = parseFloat(montantPayeInput.value) || 0;
+      const reste = totalAchats - montantPaye;
+      resteAPayerInput.value = reste;
+      
+      if (reste > 0) {
+        resteAPayerInput.style.color = "#ef4444";
+        resteAPayerInput.style.fontWeight = "bold";
+      } else if (reste === 0 && totalAchats > 0) {
+        resteAPayerInput.style.color = "#22c55e";
+        resteAPayerInput.style.fontWeight = "bold";
+      } else {
+        resteAPayerInput.style.color = "white";
+        resteAPayerInput.style.fontWeight = "normal";
+      }
+    }
+    
+    totalAchatsInput.addEventListener("input", calculerReste);
+    montantPayeInput.addEventListener("input", calculerReste);
+  </script>
+  <script src="js/theme.js"></script>
+    <script src="js/utils.js"></script>
+  <script src="js/fournisseurs.js"></script>
+</body>
+</html>
